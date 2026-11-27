@@ -68,3 +68,13 @@ func (d *DialogMedia) runMediaUpdateHooksUnsafe() {
 	defer d.mu.Lock()
 	hooks.run()
 }
+
+// OnMediaUpdate has f called after each media update the dialog installs:
+// a re-INVITE's offer of the peer's applied, and the answer to an offer of
+// ours. f runs once the update is in place, after the media update hooks,
+// with the media's lock released, on the goroutine that handled the update,
+// which a re-INVITE may hold until f returns. f replaces whatever an earlier
+// call or AnswerOptions.OnMediaUpdate set; a nil f calls nothing.
+func (d *DialogMedia) OnMediaUpdate(f func(*DialogMedia)) {
+	d.setOnMediaUpdate(f)
+}
