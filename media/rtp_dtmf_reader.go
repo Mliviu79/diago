@@ -57,6 +57,14 @@ func (w *RTPDtmfReader) Read(b []byte) (int, error) {
 	return n, nil
 }
 
+// LastPacket returns the RTP timestamp and SSRC of the packet the last Read
+// returned, and whether that packet was a telephone event rather than audio.
+// It is called on the goroutine that reads.
+func (w *RTPDtmfReader) LastPacket() (timestamp, ssrc uint32, telephoneEvent bool) {
+	hdr := w.packetReader.PacketHeader
+	return hdr.Timestamp, hdr.SSRC, hdr.PayloadType == w.codec.PayloadType
+}
+
 func (w *RTPDtmfReader) processDTMFEvent(ev DTMFEvent, mbit bool) {
 	if DefaultLogger().Handler().Enabled(context.Background(), slog.LevelDebug) {
 		// Expensive call on logger

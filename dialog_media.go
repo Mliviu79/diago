@@ -1125,6 +1125,14 @@ func (d *DTMFReader) Read(buf []byte) (n int, err error) {
 	return n, nil
 }
 
+// LastPacket returns the RTP timestamp and SSRC of the packet the last Read
+// returned, and whether that packet was a telephone event rather than audio:
+// Read returns a telephone event's payload as well. It is called on the
+// goroutine that reads, after Read.
+func (d *DTMFReader) LastPacket() (timestamp, ssrc uint32, telephoneEvent bool) {
+	return d.dtmfReader.LastPacket()
+}
+
 type DTMFWriter struct {
 	dtmfWriter *media.RTPDtmfWriter
 	// follow is set on a writer of a dialog, which then writes DTMF on the
