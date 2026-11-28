@@ -23,7 +23,7 @@ import (
 	"github.com/pion/rtp"
 	webrtcsdp "github.com/pion/sdp/v3"
 	"github.com/pion/srtp/v3"
-	"github.com/pion/stun/v3"
+	"github.com/pion/stun/v4"
 )
 
 // ErrWebRTCICERestart reports that a subsequent SDP changed both remote ICE
@@ -660,6 +660,12 @@ func (m *MediaSessionWebrtc) RemoteSDP(_ context.Context, body []byte, offered b
 	}
 	m.Mode = negotiateMediaDirection(remoteMode, m.modePreference)
 
+	// A lite agent sends no connectivity checks, so against a lite peer the
+	// pair is chosen without them (RFC 8445 section 6.1.1); the agent learns
+	// the peer's kind only from the signalling.
+	if err = m.agent.SetRemoteICELite(m.remoteICELite); err != nil {
+		return &ICEError{Phase: ICEPhaseConnection, Err: fmt.Errorf("set remote ICE lite: %w", err)}
+	}
 	var conn *ice.Conn
 	if m.iceControlling(offered) {
 		// The offerer is the controlling ICE agent and nominates the pair.
