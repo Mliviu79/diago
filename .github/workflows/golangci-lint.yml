@@ -14,12 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # go.mod resolves sipgo from the sibling checkout (replace => ../sipgo),
+      # so the sipgo fork is checked out beside this repository.
       - uses: actions/checkout@v6
+        with:
+          path: diago
+      - uses: actions/checkout@v6
+        with:
+          repository: Mliviu79/sipgo
+          path: sipgo
       - uses: actions/setup-go@v6
         with:
           go-version: stable
+          cache-dependency-path: diago/go.sum
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
+          working-directory: diago
           args: --timeout=5m
