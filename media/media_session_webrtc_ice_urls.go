@@ -2,7 +2,7 @@
 
 package media
 
-import "github.com/pion/stun/v3"
+import "github.com/pion/stun/v4"
 
 // UsableICEURLs returns the entries of urls that the ICE agent can take as a
 // STUN or TURN server, in their order, and logs a warning for each entry it
